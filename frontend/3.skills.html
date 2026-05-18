@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Skills & Learning Roadmap | PCNavigator</title>
+  <meta name="description" content="Dynamic skill roadmap for Beginner, Intermediate, and Advanced levels with XP tracking and badges."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="skills.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>renderNavbar('3.skills.html');</script>
+
+<div class="page-banner">
+  <div class="container">
+    <div class="badge-label">📈 Level Up</div>
+    <h1 class="display-2">Skills & <span class="gradient-text">Learning Roadmap</span></h1>
+    <p class="section-subtitle">Follow your personalized path — track progress, earn XP, and unlock badges.</p>
+    <!-- XP bar -->
+    <div class="xp-strip" id="xpStrip">
+      <span class="xp-label">⚡ XP</span>
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+      <span class="xp-value" id="xpValue">0 / 500 XP</span>
+      <span class="tag tag-primary" id="levelTag">Beginner</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <!-- TABS -->
+    <div class="tabs" id="skillTabs">
+      <button class="tab-btn active" data-tab="tab-beginner">🌱 Beginner</button>
+      <button class="tab-btn" data-tab="tab-intermediate">🔥 Intermediate</button>
+      <button class="tab-btn" data-tab="tab-advanced">🚀 Advanced</button>
+      <button class="tab-btn" data-tab="tab-badges">🏅 My Badges</button>
+    </div>
+
+    <!-- BEGINNER -->
+    <div class="tab-panel active" id="tab-beginner">
+      <div class="skills-layout">
+        <div class="skills-roadmap" id="roadmap-beginner"></div>
+        <div class="skills-sidebar">
+          <div class="card">
+            <h3 style="margin-bottom:1rem;">🎯 Beginner Goals</h3>
+            <ul class="goal-list">
+              <li>✅ Learn a programming language</li>
+              <li>✅ Understand basic data structures</li>
+              <li>✅ Build your first project</li>
+              <li>✅ Create a GitHub account</li>
+              <li>✅ Learn HTML/CSS basics</li>
+            </ul>
+          </div>
+          <div class="card" style="margin-top:1.5rem;">
+            <h3 style="margin-bottom:1rem;">📚 Top Resources</h3>
+            <div class="resource-mini-list" id="beginner-resources"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERMEDIATE -->
+    <div class="tab-panel" id="tab-intermediate">
+      <div class="skills-layout">
+        <div class="skills-roadmap" id="roadmap-intermediate"></div>
+        <div class="skills-sidebar">
+          <div class="card">
+            <h3 style="margin-bottom:1rem;">🎯 Intermediate Goals</h3>
+            <ul class="goal-list">
+              <li>✅ Master DSA (Trees, Graphs, DP)</li>
+              <li>✅ Build full-stack project</li>
+              <li>✅ Learn databases & SQL</li>
+              <li>✅ Solve 100+ LeetCode problems</li>
+              <li>✅ Contribute to open-source</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVANCED -->
+    <div class="tab-panel" id="tab-advanced">
+      <div class="skills-layout">
+        <div class="skills-roadmap" id="roadmap-advanced"></div>
+        <div class="skills-sidebar">
+          <div class="card">
+            <h3 style="margin-bottom:1rem;">🎯 Advanced Goals</h3>
+            <ul class="goal-list">
+              <li>✅ System Design mastery</li>
+              <li>✅ Microservices architecture</li>
+              <li>✅ Solve 300+ problems</li>
+              <li>✅ Lead a technical team</li>
+              <li>✅ Get certified (AWS, GCP etc.)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BADGES -->
+    <div class="tab-panel" id="tab-badges">
+      <div class="badges-section">
+        <h3 style="margin-bottom:1.5rem;">🏅 Your Achievement Badges</h3>
+        <div class="badges-grid" id="badgesGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>renderFooter();</script>
+<script src="skills.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Feedback | PCNavigator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feedback.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>renderNavbar('feedback.html');</script>
+
+<div class="page-banner">
+  <div class="container">
+    <div class="badge-label">💬 Your Voice Matters</div>
+    <h1 class="display-2">Share Your <span class="gradient-text">Feedback</span></h1>
+    <p class="section-subtitle">Help us improve PCNavigator with your honest thoughts and suggestions.</p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div class="feedback-layout">
+      <!-- Form -->
+      <div class="feedback-form-wrap">
+        <div class="card">
+          <h3 style="margin-bottom:1.5rem;">📝 Submit Feedback</h3>
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" class="form-input" id="fb-name" placeholder="Arjun Reddy"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (optional)</label>
+            <input type="email" class="form-input" id="fb-email" placeholder="arjun@email.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="fb-cat">
+              <option>General Feedback</option>
+              <option>Bug Report</option>
+              <option>Feature Request</option>
+              <option>Content Suggestion</option>
+              <option>Interview Question Suggestion</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rating</label>
+            <div class="stars" id="starRating">
+              <span class="star" data-val="1" onclick="setRating(1)">★</span>
+              <span class="star" data-val="2" onclick="setRating(2)">★</span>
+              <span class="star" data-val="3" onclick="setRating(3)">★</span>
+              <span class="star" data-val="4" onclick="setRating(4)">★</span>
+              <span class="star" data-val="5" onclick="setRating(5)">★</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Message *</label>
+            <textarea class="form-textarea" id="fb-msg" rows="5" placeholder="Tell us what you love, what can be improved, or any ideas you have..."></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:.85rem;" onclick="submitFeedback()">💬 Submit Feedback</button>
+        </div>
+      </div>
+
+      <!-- Previous Feedback -->
+      <div class="feedback-list-wrap">
+        <h3 style="margin-bottom:1.25rem;">📋 Recent Feedback</h3>
+        <div id="feedbackList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>renderFooter();</script>
+<script>
+let currentRating = 0;
+function setRating(val) {
+  currentRating = val;
+  document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < val));
+}
+
+function getFeedbacks() { try { return JSON.parse(localStorage.getItem('pcn_feedbacks') || '[]'); } catch { return []; } }
+function saveFeedbacks(f) { localStorage.setItem('pcn_feedbacks', JSON.stringify(f)); }
+
+function renderFeedbacks() {
+  const list = document.getElementById('feedbackList');
+  const feedbacks = getFeedbacks();
+  if (!feedbacks.length) { list.innerHTML = '<p style="color:var(--text-muted);">No feedback yet. Be the first!</p>'; return; }
+  list.innerHTML = feedbacks.slice().reverse().slice(0, 10).map(f => `
+    <div class="feedback-item card" style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;">
+        <div><strong>${f.name}</strong> <span class="tag tag-primary" style="font-size:.68rem;margin-left:.5rem;">${f.cat}</span></div>
+        <div style="display:flex;gap:.25rem;">${'★'.repeat(f.rating)}<span style="color:var(--border)">${'★'.repeat(5 - f.rating)}</span></div>
+      </div>
+      <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.65;">${f.msg}</p>
+      <div style="font-size:.75rem;color:var(--text-muted);margin-top:.5rem;">${f.date}</div>
+    </div>`).join('');
+}
+
+function submitFeedback() {
+  const name = document.getElementById('fb-name').value.trim() || 'Anonymous';
+  const email = document.getElementById('fb-email').value.trim();
+  const cat = document.getElementById('fb-cat').value;
+  const msg = document.getElementById('fb-msg').value.trim();
+  if (!msg) { showToast('Please write your feedback message!', 'error'); return; }
+  const feedbacks = getFeedbacks();
+  feedbacks.push({ name, email, cat, msg, rating: currentRating || 5, date: new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) });
+  saveFeedbacks(feedbacks);
+  document.getElementById('fb-name').value = '';
+  document.getElementById('fb-email').value = '';
+  document.getElementById('fb-msg').value = '';
+  setRating(0); currentRating = 0;
+  renderFeedbacks();
+  showToast('Thank you for your feedback! 🙏', 'success', 4000);
+}
+
+document.addEventListener('DOMContentLoaded', renderFeedbacks);
+</script>
+</body>
+</html>

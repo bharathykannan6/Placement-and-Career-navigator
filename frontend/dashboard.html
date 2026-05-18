@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Dashboard | PCNavigator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="dashboard.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>
+  if (!getUser()) window.location.href = '8.login.html';
+</script>
+<script>renderNavbar('dashboard.html');</script>
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <!-- Welcome Row -->
+    <div class="dash-welcome" id="dashWelcome">
+      <div class="welcome-row">
+        <div>
+          <div class="badge-label">Loading... 👋</div>
+          <h1 style="font-size:clamp(1.5rem,3vw,2rem);margin-top:.25rem;">Welcome back, <span class="gradient-text" id="welcomeName">...</span></h1>
+          <p style="color:var(--text-secondary);" id="welcomeSub">Fetching your profile...</p>
+        </div>
+        <div class="avatar avatar-xl" id="welcomeAvatar" style="flex-shrink:0;">...</div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="dash-stats" id="dashStats">
+      <div class="stat-card"><div class="stat-number">—</div><div class="stat-label">Readiness Score</div></div>
+      <div class="stat-card"><div class="stat-number">—</div><div class="stat-label">Badges Earned</div></div>
+      <div class="stat-card"><div class="stat-number">—</div><div class="stat-label">Day Streak 🔥</div></div>
+      <div class="stat-card"><div class="stat-number">—</div><div class="stat-label">Skills Completed</div></div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="dash-grid">
+      <!-- Readiness Gauge -->
+      <div class="card dash-gauge-card">
+        <h3 style="margin-bottom:1.25rem;">🎯 Placement Readiness</h3>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" width="140" height="140" viewBox="0 0 140 140">
+            <circle class="gauge-bg" cx="70" cy="70" r="60"/>
+            <circle class="gauge-fill" id="dashGaugeFill" cx="70" cy="70" r="60"
+              stroke="url(#dashGrad)" stroke-dasharray="377" stroke-dashoffset="377"/>
+            <defs>
+              <linearGradient id="dashGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="var(--primary)"/>
+                <stop offset="100%" stop-color="var(--accent)"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="gauge-text">
+            <div class="gauge-number" id="gaugeNum">0</div>
+            <div class="gauge-sublabel">Readiness %</div>
+          </div>
+        </div>
+        <div class="gauge-tip" id="gaugeTip" style="margin-top:1rem;font-size:.85rem;color:var(--text-secondary);text-align:center;"></div>
+      </div>
+
+      <!-- Badges -->
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">🏅 Badges Earned</h3>
+        <div id="dashBadges" class="dash-badges"><p style="color:var(--text-muted);font-size:.85rem;">Loading badges...</p></div>
+        <div style="margin-top:1rem;"><a href="3.skills.html" class="btn btn-ghost btn-sm">Unlock More →</a></div>
+      </div>
+
+      <!-- Module Progress -->
+      <div class="card">
+        <h3 style="margin-bottom:1.25rem;">📊 Module Progress</h3>
+        <div id="dashProgress"><p style="color:var(--text-muted);font-size:.85rem;">Loading progress...</p></div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">⚡ Quick Actions</h3>
+        <div class="quick-links" id="quickLinks">
+          <a href="2.career.html" class="quick-link"><span>🧭</span><span>Explore Careers</span></a>
+          <a href="3.skills.html" class="quick-link"><span>📈</span><span>Skill Roadmap</span></a>
+          <a href="4.resume.html" class="quick-link"><span>📄</span><span>Build Resume</span></a>
+          <a href="5.interview.html" class="quick-link"><span>🎯</span><span>Interview Prep</span></a>
+          <a href="6.mentor.html" class="quick-link"><span>👨‍🏫</span><span>Mentors</span></a>
+          <a href="7.resources.html" class="quick-link"><span>📚</span><span>Resources</span></a>
+          <a href="feedback.html" class="quick-link"><span>💬</span><span>Give Feedback</span></a>
+          <a href="1.home.html" class="quick-link"><span>🏠</span><span>Home</span></a>
+        </div>
+      </div>
+
+      <!-- Streak & Gamification -->
+      <div class="card dash-streak-card">
+        <h3 style="margin-bottom:1rem;">🔥 Your Streak</h3>
+        <div class="streak-display" id="dashStreak"><p style="color:var(--text-muted);">Loading...</p></div>
+        <p style="font-size:.85rem;color:var(--text-secondary);margin-top:.75rem;">Visit daily to maintain your streak and unlock the Consistent Learner badge!</p>
+      </div>
+
+      <!-- Profile Info -->
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">👤 Profile</h3>
+        <div id="dashProfile"><p style="color:var(--text-muted);font-size:.85rem;">Loading profile...</p></div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+          <a href="4.resume.html" class="btn btn-primary btn-sm">Update Resume</a>
+          <button onclick="logout()" class="btn btn-ghost btn-sm" style="color:var(--danger)">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>renderFooter();</script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const localUser = getUser();
+  if (!localUser) return;
+
+  // Show name immediately from localStorage while API loads
+  const firstName = localUser.name ? localUser.name.split(' ')[0] : 'Student';
+  document.getElementById('welcomeName').textContent = firstName;
+
+  // ── Fetch profile from API ──────────────────
+  let user = localUser;
+  if (getToken()) {
+    const result = await apiCall('/api/users/profile', {
+      headers: authHeaders()
+    });
+    if (result.ok) {
+      user = result.data;
+      setUser({ ...localUser, ...user }); // sync localStorage with fresh API data
+    }
+  }
+
+  // ── Fetch progress from API ─────────────────
+  let progress = {};
+  if (getToken()) {
+    const pResult = await apiCall('/api/progress', { headers: authHeaders() });
+    if (pResult.ok) progress = pResult.data;
+  }
+
+  // Fallback to localStorage for progress values
+  const skillsCompleted = progress.skillsCompleted || JSON.parse(localStorage.getItem('pcn_completedSkills') || '[]');
+  const badges          = progress.badges          || getBadges();
+  const streak          = progress.streak          || parseInt(localStorage.getItem('pcn_streak') || '0');
+  const quizScore       = progress.quizScore       || 0;
+  const resumeFilled    = progress.resumeFilled     || false;
+  const careerViews     = progress.careerViews      || {};
+
+  // ── Compute readiness score ─────────────────
+  let score = 0;
+  score += Math.min(skillsCompleted.length * 5, 30);
+  if (resumeFilled) score += 25;
+  score += Math.min(quizScore * 2, 20);
+  const storiesRead = Object.keys(typeof careerViews === 'object' ? careerViews : {}).length;
+  score += Math.min(storiesRead * 3, 15);
+  const bookmarksCount = (progress.bookmarks || []).length;
+  score += Math.min(bookmarksCount * 2, 10);
+  score = Math.min(score, 100);
+
+  // ── Welcome Row ─────────────────────────────
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const initials = (user.name || 'U').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  const college  = user.profile?.college || localUser.college || '—';
+  const targetRole = user.profile?.branch || localUser.targetRole || 'Career Explorer';
+
+  document.getElementById('dashWelcome').innerHTML = `
+    <div class="welcome-row">
+      <div>
+        <div class="badge-label">${greeting}! 👋</div>
+        <h1 style="font-size:clamp(1.5rem,3vw,2rem);margin-top:.25rem;">
+          Welcome back, <span class="gradient-text">${user.name?.split(' ')[0] || firstName}</span>
+        </h1>
+        <p style="color:var(--text-secondary);">${targetRole} · ${college}</p>
+      </div>
+      <div class="avatar avatar-xl" style="flex-shrink:0;">${initials}</div>
+    </div>`;
+
+  // ── Stats Row ────────────────────────────────
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-number">${score}%</div><div class="stat-label">Readiness Score</div></div>
+    <div class="stat-card"><div class="stat-number">${badges.length}</div><div class="stat-label">Badges Earned</div></div>
+    <div class="stat-card"><div class="stat-number">${streak}</div><div class="stat-label">Day Streak 🔥</div></div>
+    <div class="stat-card"><div class="stat-number">${skillsCompleted.length}</div><div class="stat-label">Skills Completed</div></div>`;
+
+  // ── Gauge ────────────────────────────────────
+  const circ = 377, offset = circ - (score / 100) * circ;
+  const gauge = document.getElementById('dashGaugeFill');
+  document.getElementById('gaugeNum').textContent = score;
+  setTimeout(() => { if (gauge) gauge.style.strokeDashoffset = offset; }, 200);
+  document.getElementById('gaugeTip').textContent =
+    score >= 80 ? '🎉 You are placement-ready! Start applying!' :
+    score >= 50 ? '👍 Good progress! Complete more modules.' :
+    '📚 Keep going! Build resume and practice interview questions.';
+
+  // ── Badges ───────────────────────────────────
+  const badgeEl = document.getElementById('dashBadges');
+  if (!badges.length) {
+    badgeEl.innerHTML = '<p style="color:var(--text-muted);font-size:.85rem;">No badges yet. Complete modules to earn them!</p>';
+  } else {
+    badgeEl.innerHTML = badges.map(id => {
+      const b = BADGES[id];
+      return b ? `<div class="dash-badge-chip">${b.icon} ${b.label}</div>` : '';
+    }).join('');
+  }
+
+  // ── Module Progress ──────────────────────────
+  const resumeScore = resumeFilled ? 100 : (() => {
+    try { const d = JSON.parse(localStorage.getItem('pcn_resume') || '{}'); return d.name ? 70 : 0; } catch { return 0; }
+  })();
+  const careerViewCount = typeof careerViews === 'object' ? Object.keys(careerViews).length : 0;
+  const modules = [
+    { label: 'Skills Roadmap', value: Math.min((skillsCompleted.length / 18) * 100, 100) },
+    { label: 'Resume Builder', value: resumeScore },
+    { label: 'Interview Quiz', value: quizScore },
+    { label: 'Career Explored', value: Math.min((careerViewCount / 8) * 100, 100) },
+  ];
+  document.getElementById('dashProgress').innerHTML = modules.map(m => `
+    <div style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.4rem;">
+        <span>${m.label}</span><span style="font-weight:700;color:var(--primary)">${Math.round(m.value)}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${m.value}%"></div></div>
+    </div>`).join('');
+
+  // ── Streak ───────────────────────────────────
+  document.getElementById('dashStreak').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div style="font-size:3.5rem;">🔥</div>
+      <div>
+        <div style="font-size:2.5rem;font-weight:800;font-family:'Poppins',sans-serif;color:var(--warning)">${streak}</div>
+        <div style="color:var(--text-secondary);font-size:.85rem;">day${streak !== 1 ? 's' : ''} in a row</div>
+      </div>
+    </div>`;
+
+  // ── Profile ──────────────────────────────────
+  const memberSince = new Date(user.createdAt || localUser.createdAt || Date.now())
+    .toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+  document.getElementById('dashProfile').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:.6rem;font-size:.9rem;">
+      <div><span style="color:var(--text-muted)">Name:</span> <strong>${user.name || '—'}</strong></div>
+      <div><span style="color:var(--text-muted)">Email:</span> ${user.email || '—'}</div>
+      <div><span style="color:var(--text-muted)">College:</span> ${college}</div>
+      <div><span style="color:var(--text-muted)">Role:</span> <span class="tag tag-primary">${targetRole}</span></div>
+      <div><span style="color:var(--text-muted)">Member since:</span> ${memberSince}</div>
+    </div>`;
+});
+</script>
+</body>
+</html>

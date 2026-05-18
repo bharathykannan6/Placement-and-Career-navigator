@@ -1,0 +1,114 @@
+/* ═══════════════════════════════════════
+   RESUME PAGE STYLES
+   ═══════════════════════════════════════ */
+
+/* ATS Banner */
+.ats-banner {
+  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+.ats-score-wrap { display: flex; align-items: center; gap: .85rem; flex-shrink: 0; }
+.ats-label { font-weight: 700; font-size: .85rem; color: var(--text-secondary); white-space: nowrap; }
+.ats-gauge { width: 120px; height: 8px; background: var(--border); border-radius: var(--radius-full); overflow: hidden; }
+.ats-fill { height: 100%; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--danger), var(--warning), var(--accent)); transition: width .8s ease; }
+.ats-value { font-weight: 800; font-size: 1.1rem; color: var(--primary); min-width: 42px; }
+.ats-grade { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+.ats-tips { flex: 1; font-size: .83rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* Resume Layout */
+.resume-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+/* Form Panel */
+.resume-form-panel { display: flex; flex-direction: column; gap: 0; }
+.form-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.25rem;
+}
+.form-section-header {
+  font-weight: 700; font-size: 1rem; color: var(--text-primary);
+  margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border);
+}
+.exp-entry, .proj-entry {
+  padding: 1rem; background: var(--surface-alt); border-radius: var(--radius-md);
+  margin-bottom: 1rem; border: 1px solid var(--border);
+}
+
+/* Preview Panel */
+.resume-preview-panel {
+  position: sticky; top: calc(var(--nav-h) + 1rem);
+}
+.preview-label {
+  display: flex; align-items: center; gap: .5rem;
+  font-weight: 600; font-size: .85rem; color: var(--text-secondary);
+  margin-bottom: .75rem;
+}
+
+/* The Resume Paper */
+.resume-paper {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.12);
+  min-height: 600px;
+  max-height: 75vh;
+  overflow-y: auto;
+  font-family: 'Times New Roman', serif;
+  color: #111;
+  font-size: 10pt;
+  line-height: 1.5;
+}
+[data-theme="dark"] .resume-paper { background: #fff; color: #111; }
+
+/* Resume paper internal elements */
+.rp-header { text-align: center; padding-bottom: .75rem; border-bottom: 2px solid #2c3e50; margin-bottom: .75rem; }
+.rp-name { font-size: 18pt; font-weight: 700; color: #1a1a2e; letter-spacing: .02em; margin: 0; font-family: 'Times New Roman', serif; }
+.rp-title { font-size: 10pt; color: #444; margin: .2rem 0; font-style: italic; }
+.rp-contact { font-size: 9pt; color: #555; margin: .2rem 0; }
+.rp-links { font-size: 8.5pt; color: #3498db; margin-top: .2rem; }
+
+.rp-section { margin-bottom: 1rem; }
+.rp-section-title {
+  font-size: 9.5pt; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; color: #2c3e50; border-bottom: 1px solid #2c3e50;
+  margin-bottom: .4rem; padding-bottom: .2rem;
+}
+.rp-text { font-size: 9pt; color: #333; line-height: 1.5; }
+.rp-skills { display: flex; flex-wrap: wrap; gap: .3rem; }
+.rp-skill-chip { background: #eef2ff; color: #3730a3; padding: .1rem .45rem; border-radius: 3px; font-size: 8pt; font-family: sans-serif; }
+
+.rp-exp-item, .rp-proj-item { margin-bottom: .6rem; }
+.rp-item-header { display: flex; justify-content: space-between; align-items: baseline; }
+.rp-item-title { font-weight: 700; font-size: 9.5pt; }
+.rp-item-sub { font-size: 9pt; color: #666; font-style: italic; }
+.rp-item-date { font-size: 8.5pt; color: #888; }
+.rp-item-desc { font-size: 9pt; color: #333; white-space: pre-line; }
+
+.rp-cert-item { font-size: 9pt; color: #333; padding: .1rem 0; }
+.rp-cert-item::before { content: '• '; color: #2c3e50; font-weight: 700; }
+
+/* ── Print Styles ─── */
+@media print {
+  body { padding-top: 0 !important; }
+  .navbar, .page-banner, .ats-banner, .resume-form-panel, footer, #scrollTop, #toast-container { display: none !important; }
+  .resume-layout { display: block; }
+  .resume-preview-panel { position: static; }
+  .resume-paper {
+    box-shadow: none; border: none; max-height: none;
+    padding: 0; font-size: 10pt;
+  }
+  @page { margin: 1.5cm; size: A4; }
+}
+
+/* Responsive */
+@media(max-width:900px) { .resume-layout { grid-template-columns: 1fr; } .resume-preview-panel { position: static; } }

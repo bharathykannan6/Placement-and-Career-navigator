@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interview Preparation | PCNavigator</title>
+  <meta name="description" content="500+ interview questions, quiz mode with timer, and streak tracking."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="interview.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>renderNavbar('5.interview.html');</script>
+
+<div class="page-banner">
+  <div class="container">
+    <div class="badge-label">🎯 Interview Prep</div>
+    <h1 class="display-2">Ace Your <span class="gradient-text">Interviews</span></h1>
+    <p class="section-subtitle">500+ curated questions — DSA, OS, DBMS, CN & HR. Practice quiz mode and track your streak!</p>
+    <div class="streak-badge" id="streakBadge">🔥 Loading streak...</div>
+  </div>
+</div>
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div class="tabs" id="interviewTabs">
+      <button class="tab-btn active" data-tab="tab-qbank">📖 Question Bank</button>
+      <button class="tab-btn" data-tab="tab-random">🎲 Random Q</button>
+      <button class="tab-btn" data-tab="tab-quiz">🧠 Quiz Mode</button>
+    </div>
+
+    <!-- QUESTION BANK -->
+    <div class="tab-panel active" id="tab-qbank">
+      <div class="filter-bar">
+        <input type="text" class="filter-search" id="qSearch" placeholder="🔍 Search questions..." oninput="filterQuestions()"/>
+        <button class="filter-chip active" data-qfilter="all" onclick="setQFilter('all',this)">All</button>
+        <button class="filter-chip" data-qfilter="dsa" onclick="setQFilter('dsa',this)">DSA</button>
+        <button class="filter-chip" data-qfilter="os" onclick="setQFilter('os',this)">OS</button>
+        <button class="filter-chip" data-qfilter="dbms" onclick="setQFilter('dbms',this)">DBMS</button>
+        <button class="filter-chip" data-qfilter="cn" onclick="setQFilter('cn',this)">Networks</button>
+        <button class="filter-chip" data-qfilter="hr" onclick="setQFilter('hr',this)">HR</button>
+      </div>
+      <div id="questionsList"></div>
+    </div>
+
+    <!-- RANDOM QUESTION -->
+    <div class="tab-panel" id="tab-random">
+      <div class="random-q-card">
+        <div class="random-q-category" id="rq-category">DSA</div>
+        <div class="random-q-text" id="rq-text">Click "Generate" to get a random question!</div>
+        <div class="random-answer-wrap">
+          <button class="btn btn-ghost btn-sm" id="revealBtn" onclick="revealAnswer()" style="display:none">👁 Show Answer</button>
+          <div class="random-answer" id="rq-answer" style="display:none"></div>
+        </div>
+        <div class="random-q-actions">
+          <button class="btn btn-primary" onclick="generateRandom()">🎲 New Question</button>
+          <select class="form-select" id="randomCategory" style="width:auto;padding:.5rem 1rem;">
+            <option value="all">All Topics</option>
+            <option value="dsa">DSA</option>
+            <option value="os">OS</option>
+            <option value="dbms">DBMS</option>
+            <option value="cn">Networks</option>
+            <option value="hr">HR</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ MODE -->
+    <div class="tab-panel" id="tab-quiz">
+      <div id="quiz-start" class="quiz-card">
+        <div class="quiz-start-content">
+          <div class="quiz-icon">🧠</div>
+          <h2>Quiz Mode</h2>
+          <p>10 random questions · 20 seconds each · Scored at the end!</p>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:1rem;">
+            <select class="form-select" id="quizCategorySelect" style="width:auto;padding:.55rem 1rem;">
+              <option value="all">All Topics</option>
+              <option value="dsa">DSA Only</option>
+              <option value="hr">HR Only</option>
+            </select>
+            <button class="btn btn-primary btn-lg" onclick="startQuiz()">🚀 Start Quiz</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-question" class="quiz-card" style="display:none">
+        <div class="quiz-header">
+          <span class="quiz-qnum" id="quizQNum">Q 1 / 10</span>
+          <div class="quiz-timer-wrap">
+            <div class="quiz-timer-ring">
+              <svg viewBox="0 0 36 36" class="quiz-timer-svg">
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" stroke-width="3"/>
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--primary)" stroke-width="3"
+                  stroke-dasharray="100 100" stroke-dashoffset="0" stroke-linecap="round"
+                  transform="rotate(-90 18 18)" id="timerCircle"/>
+              </svg>
+              <span class="quiz-timer-text" id="timerText">20</span>
+            </div>
+          </div>
+          <span class="quiz-score-live" id="quizScoreLive">Score: 0</span>
+        </div>
+        <div class="quiz-category-badge" id="quizCatBadge">DSA</div>
+        <h3 class="quiz-question-text" id="quizQText"></h3>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback" style="display:none"></div>
+        <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuizQ()" style="display:none;margin-top:1.25rem;">Next →</button>
+      </div>
+
+      <div id="quiz-result" class="quiz-card" style="display:none">
+        <div class="quiz-result-content">
+          <div class="gauge-wrap" style="margin-bottom:1.5rem;">
+            <svg class="gauge-svg" width="140" height="140" viewBox="0 0 140 140">
+              <circle class="gauge-bg" cx="70" cy="70" r="60"/>
+              <circle class="gauge-fill" id="resultGauge" cx="70" cy="70" r="60"
+                stroke="url(#gaugeGrad)" stroke-dasharray="377" stroke-dashoffset="377"/>
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="var(--primary)"/>
+                  <stop offset="100%" stop-color="var(--accent)"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="gauge-text">
+              <div class="gauge-number" id="resultScore">0</div>
+              <div class="gauge-sublabel">out of 10</div>
+            </div>
+          </div>
+          <h2 id="resultMsg"></h2>
+          <p id="resultSubMsg" style="color:var(--text-secondary);margin-bottom:1.5rem;"></p>
+          <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="startQuiz()">🔄 Try Again</button>
+            <a href="3.skills.html" class="btn btn-outline">📈 Improve Skills</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>renderFooter();</script>
+<script src="interview.js"></script>
+</body>
+</html>

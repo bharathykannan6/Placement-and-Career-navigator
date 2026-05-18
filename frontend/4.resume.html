@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Resume Builder | PCNavigator</title>
+  <meta name="description" content="Build a professional resume with live preview, ATS scoring, and PDF download."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="resume.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>renderNavbar('4.resume.html');</script>
+
+<div class="page-banner">
+  <div class="container">
+    <div class="badge-label">📄 AI Resume Builder</div>
+    <h1 class="display-2">Build Your <span class="gradient-text">Perfect Resume</span></h1>
+    <p class="section-subtitle">Fill the form → get live preview → check ATS score → download PDF.</p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <!-- ATS Score Bar -->
+    <div class="ats-banner" id="atsBanner">
+      <div class="ats-score-wrap">
+        <div class="ats-label">ATS Score</div>
+        <div class="ats-gauge">
+          <div class="ats-fill" id="atsFill" style="width:0%"></div>
+        </div>
+        <div class="ats-value" id="atsValue">0%</div>
+        <div class="ats-grade" id="atsGrade">—</div>
+      </div>
+      <div class="ats-tips" id="atsTips">Fill in your details to get your ATS score and personalized improvement tips.</div>
+      <button class="btn btn-primary btn-sm" onclick="window.print()">⬇ Download PDF</button>
+    </div>
+
+    <div class="resume-layout">
+      <!-- LEFT: FORM -->
+      <div class="resume-form-panel" id="resumeFormPanel">
+        <form id="resumeForm">
+
+          <!-- Personal Info -->
+          <div class="form-section">
+            <div class="form-section-header">👤 Personal Information</div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-input" id="r-name" placeholder="Arjun Reddy" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Job Title / Target Role</label>
+                <input type="text" class="form-input" id="r-title" placeholder="Software Developer" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-input" id="r-email" placeholder="arjun@email.com" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="text" class="form-input" id="r-phone" placeholder="+91 9876543210" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">LinkedIn URL</label>
+                <input type="text" class="form-input" id="r-linkedin" placeholder="linkedin.com/in/arjun" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">GitHub / Portfolio</label>
+                <input type="text" class="form-input" id="r-github" placeholder="github.com/arjun" oninput="liveUpdate()"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Professional Summary *</label>
+              <textarea class="form-textarea" id="r-summary" rows="3" placeholder="Results-driven software developer with 2+ years experience building scalable web apps..." oninput="liveUpdate()"></textarea>
+            </div>
+          </div>
+
+          <!-- Education -->
+          <div class="form-section">
+            <div class="form-section-header">🎓 Education</div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Degree & Major *</label>
+                <input type="text" class="form-input" id="r-degree" placeholder="B.Tech – Computer Science" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Institution *</label>
+                <input type="text" class="form-input" id="r-college" placeholder="IIT Hyderabad" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Year of Graduation</label>
+                <input type="text" class="form-input" id="r-year" placeholder="2025" oninput="liveUpdate()"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">CGPA / Percentage</label>
+                <input type="text" class="form-input" id="r-cgpa" placeholder="8.5 / 10" oninput="liveUpdate()"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="form-section">
+            <div class="form-section-header">🛠️ Technical Skills</div>
+            <div class="form-group">
+              <label class="form-label">Skills (comma-separated) *</label>
+              <input type="text" class="form-input" id="r-skills" placeholder="Python, Java, React, SQL, Git, Docker, AWS" oninput="liveUpdate()"/>
+            </div>
+          </div>
+
+          <!-- Experience -->
+          <div class="form-section">
+            <div class="form-section-header">💼 Work Experience / Internships</div>
+            <div id="expList"><div class="exp-entry" data-idx="0">
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label">Role</label><input type="text" class="form-input exp-role" placeholder="Software Intern" oninput="liveUpdate()"/></div>
+                <div class="form-group"><label class="form-label">Company</label><input type="text" class="form-input exp-company" placeholder="Google" oninput="liveUpdate()"/></div>
+                <div class="form-group"><label class="form-label">Duration</label><input type="text" class="form-input exp-duration" placeholder="Jun 2024 – Aug 2024" oninput="liveUpdate()"/></div>
+              </div>
+              <div class="form-group"><label class="form-label">Responsibilities</label><textarea class="form-textarea exp-desc" rows="2" placeholder="• Built REST APIs that reduced latency by 30%..." oninput="liveUpdate()"></textarea></div>
+            </div></div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="addExp()">+ Add Experience</button>
+          </div>
+
+          <!-- Projects -->
+          <div class="form-section">
+            <div class="form-section-header">🚀 Projects</div>
+            <div id="projList"><div class="proj-entry">
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label">Project Name</label><input type="text" class="form-input proj-name" placeholder="E-Commerce Platform" oninput="liveUpdate()"/></div>
+                <div class="form-group"><label class="form-label">Tech Stack</label><input type="text" class="form-input proj-stack" placeholder="React, Node.js, MongoDB" oninput="liveUpdate()"/></div>
+              </div>
+              <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea proj-desc" rows="2" placeholder="• Full-stack e-commerce app with JWT auth, 1000+ users..." oninput="liveUpdate()"></textarea></div>
+            </div></div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="addProj()">+ Add Project</button>
+          </div>
+
+          <!-- Certifications -->
+          <div class="form-section">
+            <div class="form-section-header">🏆 Certifications & Achievements</div>
+            <div class="form-group">
+              <label class="form-label">Certifications (one per line)</label>
+              <textarea class="form-textarea" id="r-certs" rows="3" placeholder="AWS Cloud Practitioner (2024)&#10;Google Data Analytics Certificate&#10;HackerRank Gold – Problem Solving" oninput="liveUpdate()"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- RIGHT: PREVIEW -->
+      <div class="resume-preview-panel" id="resumePreviewPanel">
+        <div class="preview-label">📄 Live Preview <span class="tag tag-primary" style="font-size:.65rem;">Updates Instantly</span></div>
+        <div class="resume-paper" id="resumePaper">
+          <div class="rp-header">
+            <h1 class="rp-name" id="prev-name">Your Name</h1>
+            <div class="rp-title" id="prev-title">Job Title</div>
+            <div class="rp-contact" id="prev-contact">email@example.com | +91 XXXXXXXXXX</div>
+            <div class="rp-links" id="prev-links"></div>
+          </div>
+          <div class="rp-section" id="prev-summary-sec">
+            <div class="rp-section-title">PROFESSIONAL SUMMARY</div>
+            <p class="rp-text" id="prev-summary">Your professional summary will appear here...</p>
+          </div>
+          <div class="rp-section" id="prev-edu-sec">
+            <div class="rp-section-title">EDUCATION</div>
+            <div id="prev-edu"></div>
+          </div>
+          <div class="rp-section" id="prev-skills-sec">
+            <div class="rp-section-title">TECHNICAL SKILLS</div>
+            <div class="rp-skills" id="prev-skills"></div>
+          </div>
+          <div class="rp-section" id="prev-exp-sec">
+            <div class="rp-section-title">WORK EXPERIENCE</div>
+            <div id="prev-exp"></div>
+          </div>
+          <div class="rp-section" id="prev-proj-sec">
+            <div class="rp-section-title">PROJECTS</div>
+            <div id="prev-proj"></div>
+          </div>
+          <div class="rp-section" id="prev-certs-sec">
+            <div class="rp-section-title">CERTIFICATIONS & ACHIEVEMENTS</div>
+            <div id="prev-certs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>renderFooter();</script>
+<script src="resume.js"></script>
+</body>
+</html>

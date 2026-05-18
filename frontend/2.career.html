@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Career Path Explorer | PCNavigator</title>
+  <meta name="description" content="Explore 8+ career roles with salary trends, required skills, and step-by-step roadmaps."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="career.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>renderNavbar('2.career.html');</script>
+
+<!-- PAGE BANNER -->
+<div class="page-banner">
+  <div class="container">
+    <div class="badge-label">🧭 Explore Roles</div>
+    <h1 class="display-2">Career Path <span class="gradient-text">Explorer</span></h1>
+    <p class="section-subtitle">Discover 8+ in-demand tech roles with salary trends, skills map & roadmaps.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <input type="text" class="filter-search" id="careerSearch" placeholder="🔍 Search role, skill..." oninput="filterCareers()"/>
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all',this)">All</button>
+      <button class="filter-chip" data-filter="development" onclick="setFilter('development',this)">Development</button>
+      <button class="filter-chip" data-filter="data" onclick="setFilter('data',this)">Data & AI</button>
+      <button class="filter-chip" data-filter="cloud" onclick="setFilter('cloud',this)">Cloud & DevOps</button>
+      <button class="filter-chip" data-filter="design" onclick="setFilter('design',this)">Design</button>
+      <button class="filter-chip" data-filter="security" onclick="setFilter('security',this)">Security</button>
+      <button class="filter-chip" data-filter="business" onclick="setFilter('business',this)">Business</button>
+    </div>
+
+    <!-- CAREER CARDS GRID -->
+    <div class="career-grid" id="careerGrid"></div>
+
+    <p class="no-results" id="noResults" style="display:none;text-align:center;color:var(--text-muted);padding:3rem;">No careers found matching your filter.</p>
+  </div>
+</section>
+
+<!-- CAREER DETAIL MODAL -->
+<div class="modal-overlay" id="careerModal">
+  <div class="modal" id="careerModalContent">
+    <div class="modal-header">
+      <div>
+        <h2 id="modal-title" style="margin-bottom:.25rem;"></h2>
+        <span id="modal-category" class="tag tag-primary"></span>
+      </div>
+      <button class="modal-close" onclick="closeModal('careerModal')">✕</button>
+    </div>
+    <div class="modal-body-content" id="modal-body"></div>
+  </div>
+</div>
+
+<script>renderFooter();</script>
+<script src="career.js"></script>
+</body>
+</html>

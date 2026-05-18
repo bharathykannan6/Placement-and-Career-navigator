@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel | PCNavigator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .admin-header { padding:1.5rem 0; border-bottom:1px solid var(--border); margin-bottom:2rem; }
+    .admin-header-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+    .admin-lock-screen { min-height:calc(100vh - var(--nav-h)); display:flex; align-items:center; justify-content:center; }
+    .admin-lock-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl); padding:3rem; max-width:400px; width:100%; text-align:center; box-shadow:var(--shadow-lg); }
+    .admin-lock-icon { font-size:3rem; margin-bottom:1rem; }
+    .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+    .admin-table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; margin-bottom:2rem; }
+    .admin-table-header { padding:1rem 1.5rem; border-bottom:1px solid var(--border); font-weight:700; font-size:.9rem; display:flex; justify-content:space-between; align-items:center; }
+    table { width:100%; border-collapse:collapse; }
+    th { background:var(--surface-alt); padding:.75rem 1rem; text-align:left; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); }
+    td { padding:.85rem 1rem; border-top:1px solid var(--border); font-size:.875rem; }
+    tr:hover td { background:var(--surface-alt); }
+    .admin-empty { text-align:center; padding:2rem; color:var(--text-muted); }
+    .clear-btn { background:none; border:1px solid var(--danger); color:var(--danger); border-radius:var(--radius-full); padding:.3rem .75rem; font-size:.75rem; cursor:pointer; transition:var(--transition); }
+    .clear-btn:hover { background:var(--danger); color:#fff; }
+  </style>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>renderNavbar('');</script>
+
+<!-- LOCK SCREEN -->
+<div id="adminLock">
+  <div class="admin-lock-screen">
+    <div class="admin-lock-card">
+      <div class="admin-lock-icon">🔐</div>
+      <h2 style="margin-bottom:.5rem;">Admin Panel</h2>
+      <p style="color:var(--text-secondary);margin-bottom:1.5rem;">Enter admin password to continue.</p>
+      <div class="form-group">
+        <input type="password" class="form-input" id="adminPwd" placeholder="Enter password" style="text-align:center;"/>
+      </div>
+      <div class="form-error" id="adminPwdErr" style="margin-bottom:.75rem;"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="checkAdminPwd()">🔓 Enter Admin</button>
+      <div style="margin-top:1rem;font-size:.8rem;color:var(--text-muted);">Hint: <code>admin123</code></div>
+      <div style="margin-top:.75rem;"><a href="1.home.html" style="font-size:.85rem;color:var(--text-muted);">← Back to Home</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN CONTENT (hidden until auth) -->
+<div id="adminContent" style="display:none;">
+  <section class="section" style="padding-top:1.5rem;">
+    <div class="container">
+      <div class="admin-header">
+        <div class="admin-header-row">
+          <div>
+            <div class="badge-label">👑 Admin Panel</div>
+            <h1 style="font-size:1.75rem;">PCNavigator Dashboard</h1>
+            <p style="color:var(--text-secondary);font-size:.85rem;">View all platform data and manage content.</p>
+          </div>
+          <div style="display:flex;gap:.75rem;">
+            <button class="btn btn-ghost btn-sm" onclick="refreshAll()">🔄 Refresh</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="lockAdmin()">🔒 Lock</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Stats -->
+      <div class="admin-stats" id="adminStats"></div>
+
+      <!-- Users Table -->
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <span>👥 Registered Users</span>
+          <button class="clear-btn" onclick="clearData('pcn_users','adminContent')">Clear All</button>
+        </div>
+        <div id="usersTable"></div>
+      </div>
+
+      <!-- Feedback Table -->
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <span>💬 User Feedback</span>
+          <button class="clear-btn" onclick="clearData('pcn_feedbacks','adminContent')">Clear All</button>
+        </div>
+        <div id="feedbackTable"></div>
+      </div>
+
+      <!-- Stories Table -->
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <span>📖 Placement Stories</span>
+          <button class="clear-btn" onclick="clearData('pcn_stories','adminContent')">Clear All</button>
+        </div>
+        <div id="storiesTable"></div>
+      </div>
+
+      <!-- Skill xp -->
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <span>📈 Platform Activity Summary</span>
+        </div>
+        <div id="activitySummary" style="padding:1.25rem;"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>renderFooter();</script>
+<script>
+const ADMIN_PWD = 'admin123';
+
+function checkAdminPwd() {
+  const pwd = document.getElementById('adminPwd').value;
+  const errEl = document.getElementById('adminPwdErr');
+  if (pwd === ADMIN_PWD) {
+    document.getElementById('adminLock').style.display = 'none';
+    document.getElementById('adminContent').style.display = 'block';
+    loadAdminData();
+    showToast('Admin access granted 🔓', 'success');
+  } else {
+    errEl.textContent = '❌ Incorrect password.';
+    document.getElementById('adminPwd').value = '';
+  }
+}
+document.getElementById('adminPwd').addEventListener('keydown', e => { if (e.key === 'Enter') checkAdminPwd(); });
+
+function lockAdmin() {
+  document.getElementById('adminLock').style.display = 'block';
+  document.getElementById('adminContent').style.display = 'none';
+  document.getElementById('adminPwd').value = '';
+  document.getElementById('adminPwdErr').textContent = '';
+}
+
+function clearData(key, reloadTarget) {
+  if (!confirm('Are you sure? This cannot be undone.')) return;
+  localStorage.removeItem(key);
+  loadAdminData();
+  showToast('Data cleared', 'info');
+}
+
+function refreshAll() { loadAdminData(); showToast('Refreshed!', 'info', 1500); }
+
+function loadAdminData() {
+  const users    = JSON.parse(localStorage.getItem('pcn_users') || '[]');
+  const feedbacks= JSON.parse(localStorage.getItem('pcn_feedbacks') || '[]');
+  const stories  = JSON.parse(localStorage.getItem('pcn_stories') || '[]');
+  const skills   = JSON.parse(localStorage.getItem('pcn_completedSkills') || '[]');
+  const xp       = parseInt(localStorage.getItem('pcn_xp') || '0');
+  const streak   = parseInt(localStorage.getItem('pcn_streak') || '0');
+  const badges   = JSON.parse(localStorage.getItem('pcn_badges') || '[]');
+  const bookmarks= JSON.parse(localStorage.getItem('pcn_bookmarks') || '[]');
+  const score    = getReadinessScore();
+
+  // Stats
+  document.getElementById('adminStats').innerHTML = [
+    { num: users.length,     label: 'Registered Users', icon: '👥' },
+    { num: feedbacks.length, label: 'Feedbacks',        icon: '💬' },
+    { num: stories.length,   label: 'Stories',          icon: '📖' },
+    { num: skills.length,    label: 'Skills Completed', icon: '✅' },
+    { num: xp,               label: 'Total XP Earned',  icon: '⚡' },
+    { num: badges.length,    label: 'Badges Earned',    icon: '🏅' },
+    { num: streak,           label: 'Current Streak',   icon: '🔥' },
+    { num: score + '%',      label: 'Readiness Score',  icon: '🎯' },
+  ].map(s => `<div class="stat-card"><div style="font-size:1.5rem">${s.icon}</div><div class="stat-number" style="font-size:1.5rem;">${s.num}</div><div class="stat-label">${s.label}</div></div>`).join('');
+
+  // Users Table
+  const usersEl = document.getElementById('usersTable');
+  if (!users.length) { usersEl.innerHTML = '<div class="admin-empty">No registered users yet.</div>'; }
+  else usersEl.innerHTML = `<table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>College</th><th>Target Role</th><th>Joined</th></tr></thead><tbody>
+    ${users.map((u, i) => `<tr><td>${i+1}</td><td>${u.name}</td><td>${u.email}</td><td>${u.college || '—'}</td><td>${u.role || '—'}</td><td>${new Date(u.createdAt||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</td></tr>`).join('')}
+  </tbody></table>`;
+
+  // Feedback Table
+  const fbEl = document.getElementById('feedbackTable');
+  if (!feedbacks.length) { fbEl.innerHTML = '<div class="admin-empty">No feedback submitted yet.</div>'; }
+  else fbEl.innerHTML = `<table><thead><tr><th>#</th><th>Name</th><th>Category</th><th>Rating</th><th>Message</th><th>Date</th></tr></thead><tbody>
+    ${feedbacks.map((f, i) => `<tr><td>${i+1}</td><td>${f.name}</td><td>${f.cat}</td><td>${'★'.repeat(f.rating)}</td><td style="max-width:300px;">${f.msg}</td><td>${f.date}</td></tr>`).join('')}
+  </tbody></table>`;
+
+  // Stories Table
+  const stEl = document.getElementById('storiesTable');
+  if (!stories.length) { stEl.innerHTML = '<div class="admin-empty">No community stories yet.</div>'; }
+  else stEl.innerHTML = `<table><thead><tr><th>#</th><th>Author</th><th>Company</th><th>Role</th><th>Likes</th><th>Date</th></tr></thead><tbody>
+    ${stories.map((s, i) => `<tr><td>${i+1}</td><td>${s.name}</td><td>${s.company}</td><td>${s.role||'—'}</td><td>❤️ ${s.likes}</td><td>${s.date}</td></tr>`).join('')}
+  </tbody></table>`;
+
+  // Activity Summary
+  document.getElementById('activitySummary').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+      <div><strong>Skills completed:</strong> ${skills.join(', ') || 'None'}</div>
+      <div><strong>Badges earned:</strong> ${badges.map(id => BADGES[id]?.label || id).join(', ') || 'None'}</div>
+      <div><strong>Resources bookmarked:</strong> ${bookmarks.length}</div>
+      <div><strong>Career views:</strong> ${JSON.stringify(JSON.parse(localStorage.getItem('pcn_careerViews')||'{}')).slice(0,80)}</div>
+    </div>`;
+}
+</script>
+</body>
+</html>

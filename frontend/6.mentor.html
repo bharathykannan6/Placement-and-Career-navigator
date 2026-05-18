@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mentor & Senior Insights | PCNavigator</title>
+  <meta name="description" content="Learn from real placement stories and expert mentor profiles."/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="mentor.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>renderNavbar('6.mentor.html');</script>
+
+<div class="page-banner">
+  <div class="container">
+    <div class="badge-label">👨‍🏫 Community Wisdom</div>
+    <h1 class="display-2">Mentor & <span class="gradient-text">Senior Insights</span></h1>
+    <p class="section-subtitle">Real stories, real mentors. Learn from those who've walked this path before you.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <!-- MENTOR PROFILES -->
+    <div class="section-header">
+      <div class="badge-label">Expert Mentors</div>
+      <h2 class="section-title">Learn From The <span class="gradient-text">Best</span></h2>
+    </div>
+    <div class="mentor-grid" id="mentorGrid"></div>
+
+    <!-- PLACEMENT STORIES -->
+    <div class="section-header" style="margin-top:4rem;">
+      <div class="badge-label">📖 Real Experiences</div>
+      <h2 class="section-title">Placement <span class="gradient-text">Stories</span></h2>
+      <p class="section-subtitle">Real journeys from real students. Get inspired and share your own!</p>
+    </div>
+
+    <!-- Submit Story Form -->
+    <div class="story-form-card" id="storyFormCard">
+      <h3 style="margin-bottom:1rem;">✍️ Share Your Placement Story</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" id="story-name" placeholder="Priya Sharma"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Placed At</label>
+          <input type="text" class="form-input" id="story-company" placeholder="Amazon"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <input type="text" class="form-input" id="story-role" placeholder="SDE-1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Package (Optional)</label>
+          <input type="text" class="form-input" id="story-pkg" placeholder="12 LPA"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Journey & Tips *</label>
+        <textarea class="form-textarea" id="story-text" rows="4" placeholder="How did you prepare? What helped you the most? What advice would you give to juniors?"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="submitStory()">🚀 Share My Story</button>
+    </div>
+
+    <!-- Stories List -->
+    <div class="stories-list" id="storiesList"></div>
+  </div>
+</section>
+
+<script>renderFooter();</script>
+<script src="mentor.js"></script>
+</body>
+</html>
